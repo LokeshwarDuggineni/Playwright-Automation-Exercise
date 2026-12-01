@@ -155,7 +155,7 @@ class ProductsPage {
     const row= await this.cartTable.getByRole("row").last();
     const headers = await this.headers.allInnerTexts();
    const quantityHeader = headers.findIndex(header => header.trim() === "Quantity")
-   expect(row.getByRole("cell").nth(quantityHeader)).toHaveText(String(quantity));
+   await expect(row.getByRole("cell").nth(quantityHeader)).toHaveText(String(quantity));
 
   }
 
@@ -242,6 +242,11 @@ async selectCategory(category, subCategory) {
     await subCategoryLink.click();
 
     await expect(this.page).toHaveURL(/\/category_products\/\d+/);
+}
+
+async selectBrandAndVerify(brand){
+  await this.page.getByRole('link', { name:brand}).click();
+  await expect(this.page.locator(".title")).toContainText(brand);
 }
 }
 
