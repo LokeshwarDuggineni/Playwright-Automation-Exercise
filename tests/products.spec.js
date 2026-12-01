@@ -1,12 +1,7 @@
-const { sign } = require('node:crypto');
 const {test, expect} = require('../fixtures/testFixtures');
 const productData = require("../test-data/productData.json");
 const userData= require("../test-data/registerUserData.json");
-const { ProductsPage } = require('../pages/ProductsPage');
 
-test.beforeEach(async({page})=>{
-    await page.goto("https://www.automationexercise.com/");
-})
 test.beforeEach(async ({ page }) => {
     await page.route('**/*', async (route) => {
         const url = route.request().url();
@@ -118,6 +113,16 @@ test("Test Case 18: View Category Products", async ({page, signupPage, productsP
     await signupPage.openProductsPage();
     await productsPage.selectCategory("Women","Dress");
     await productsPage.selectCategory("Men","Tshirts")
+
+
+})
+
+test.only("Test Case 19: View & Cart Brand Products", async ({page,signupPage, productsPage})=>{
+    await signupPage.verifyHome();
+    await signupPage.openProductsPage();
+    await expect(page.getByText("BRANDS")).toBeVisible();
+    await productsPage.selectBrandAndVerify("Polo");
+    await productsPage.selectBrandAndVerify("H&M");
 
 
 })
