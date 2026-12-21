@@ -9,7 +9,7 @@ module.exports = defineConfig({
 
   use: {
         baseURL: 'https://www.automationexercise.com/',
-    headless: false,
+    headless: process.env.CI ? true : false,
     trace: 'on',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
