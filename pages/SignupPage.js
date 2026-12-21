@@ -36,7 +36,8 @@ class SignupPage {
         this.products = page.locator(".navbar-nav").getByRole("link",{name:" Products"});
         this.subcscribeField=page.getByPlaceholder("Your email address");
         this.subscribeBtn = page.locator("#subscribe");
-        this.cartBtn = page.getByRole("link",{name:" Cart"}, {exact:"true"});
+        // this.cartBtn = page.getByRole("link",{name:" Cart"}, {exact:"true"});
+        this.cartBtn = page.locator('a[href="/view_cart"]').first();
         this.continue =page.getByRole("link", { name: "Continue" });
         this.deleteBtn= page.getByRole('link', { name: 'Delete Account' });
 
@@ -122,7 +123,7 @@ class SignupPage {
     }
 
     async clickContinue(){
-        this.continue.click();
+      await  this.continue.click();
     }
 
     async deleteAccount(){

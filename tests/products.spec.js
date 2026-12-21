@@ -117,12 +117,41 @@ test("Test Case 18: View Category Products", async ({page, signupPage, productsP
 
 })
 
-test.only("Test Case 19: View & Cart Brand Products", async ({page,signupPage, productsPage})=>{
+test("Test Case 19: View & Cart Brand Products", async ({page,signupPage, productsPage})=>{
     await signupPage.verifyHome();
     await signupPage.openProductsPage();
     await expect(page.getByText("BRANDS")).toBeVisible();
     await productsPage.selectBrandAndVerify("Polo");
     await productsPage.selectBrandAndVerify("H&M");
 
+})
+
+test.only("Test Case 20: Search Products and Verify Cart After Login", async ({page,signupPage, productsPage})=>{
+    await signupPage.verifyHome();
+    await signupPage.openProductsPage();
+    await expect(page.getByText("ALL PRODUCTS")).toBeVisible();
+    await productsPage.searchProduct(productData.product);
+    await productsPage.verifyProductSearch(productData.product);  
+    await productsPage.addProductToCart(0);   
+    await productsPage.continueShopping();
+    await signupPage.openCart();
+    await productsPage.verifyCart([productData.product]);
+    await signupPage.openSignupPage();
+    await signupPage.login(userData.validEmail, userData.validPassword);
+    await signupPage.verifyLoggedInUser(userData.firstName);
+    await signupPage.openCart();
+    await productsPage.verifyCart([productData.product]);
+
 
 })
+
+// test("practice", async({page})=>{
+//     await page.goto("https://the-internet.herokuapp.com/javascript_alerts");
+
+//     page.on("dialog", dialog=>{
+//         console.log(dialog.message());
+//         dialog.accept();
+//     })
+
+//     await page.getByText("Click for JS Prompt").click();
+// })
