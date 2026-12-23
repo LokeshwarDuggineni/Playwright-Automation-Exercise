@@ -59,6 +59,10 @@ class ProductsPage {
     this.searchedProductsHeading = page.getByRole("heading", {
       name: "SEARCHED PRODUCTS",
     });
+    this.reviewName=page.locator("//input[@id='name']");
+    this.reviewEmail=page.locator("//input[@id='email']");
+    this.reviewMsg=page.locator("//textarea[@id='review']");
+    this.submitReview=page.locator("//button[@id='button-review']");
   }
 
   async verifyProducts() {
@@ -282,6 +286,16 @@ class ProductsPage {
   async selectBrandAndVerify(brand) {
     await this.page.getByRole("link", { name: brand }).click();
     await expect(this.page.locator(".title")).toContainText(brand);
+  }
+    async review(name,email,msg){
+    await this.page.waitForLoadState();
+    await expect(this.page.getByText("WRITE YOUR REVIEW")).toBeVisible();
+    await this.reviewName.fill(name);
+    await this.reviewEmail.fill(email);
+    await this.reviewMsg.fill(msg);
+    await this.submitReview.click();
+    await expect(this.page.getByText("Thank you for your review.")).toBeVisible();
+
   }
 }
 
