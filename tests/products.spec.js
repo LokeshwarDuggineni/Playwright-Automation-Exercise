@@ -153,3 +153,17 @@ test("Test Case 20: Search Products and Verify Cart After Login", async ({page,s
 
 //     await page.getByText("Click for JS Prompt").click();
 // })
+
+test("Test Case 21: Add review on product", async ({page,signupPage,productsPage})=>{
+    await signupPage.verifyHome();
+    await signupPage.openProductsPage();
+    await expect(page.getByText("ALL PRODUCTS")).toBeVisible(); 
+    await productsPage.selectProduct(0);
+
+    await productsPage.review(productData.name,productData.email,productData.reviewMessage)
+    
+})
+
+
+
+
