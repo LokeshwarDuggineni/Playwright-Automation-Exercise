@@ -49,7 +49,7 @@ test("Test Case 12: Add Products in Cart", async ({productsPage, signupPage})=>{
     await productsPage.addProductToCart(1);
     await productsPage.clickViewCart();
 
-    await productsPage.verifyCart();
+    await productsPage.verifyCart(["Blue Top","Men Tshirt"]);
 
     var productDetails = await productsPage.getProductPriceQuantity("Blue Top");
     expect(productDetails.price).toBe("Rs. 500")
@@ -126,7 +126,7 @@ test("Test Case 19: View & Cart Brand Products", async ({page,signupPage, produc
 
 })
 
-test.only("Test Case 20: Search Products and Verify Cart After Login", async ({page,signupPage, productsPage})=>{
+test("Test Case 20: Search Products and Verify Cart After Login", async ({page,signupPage, productsPage})=>{
     await signupPage.verifyHome();
     await signupPage.openProductsPage();
     await expect(page.getByText("ALL PRODUCTS")).toBeVisible();
@@ -141,8 +141,6 @@ test.only("Test Case 20: Search Products and Verify Cart After Login", async ({p
     await signupPage.verifyLoggedInUser(userData.firstName);
     await signupPage.openCart();
     await productsPage.verifyCart([productData.product]);
-
-
 })
 
 // test("practice", async({page})=>{

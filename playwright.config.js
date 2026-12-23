@@ -1,25 +1,26 @@
-
- // @ts-check
-const { defineConfig, devices } = require('@playwright/test');
+// @ts-check
+const { defineConfig, devices } = require("@playwright/test");
 
 module.exports = defineConfig({
-  testDir: './tests',
+  testDir: "./tests",
 
-  reporter: 'html',
+  reporter: "html",
+  retries: process.env.CI ? 2 : 1,
+  workers: process.env.CI ? 2 : 3,
 
   use: {
-        baseURL: 'https://www.automationexercise.com/',
+    baseURL: "https://www.automationexercise.com/",
     headless: process.env.CI ? true : false,
-    trace: 'on',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    trace: "on",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
 
   projects: [
     {
-      name: 'chromium',
+      name: "chromium",
       use: {
-        ...devices['Desktop Chrome'],
+        ...devices["Desktop Chrome"],
       },
     },
   ],

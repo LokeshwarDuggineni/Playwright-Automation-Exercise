@@ -25,7 +25,12 @@ class ProductsPage {
     this.searchField = page.getByPlaceholder("Search Product");
     this.searchIcon = page.locator("#submit_search:visible");
     this.continueShoppingBtn = page.getByText("Continue Shopping");
-    this.viewCartBtn = page.getByText("View Cart", { exact: true });
+    // this.viewCartBtn = page.getByText("View Cart", { exact: true });
+    this.cartModal = page.locator("#cartModal");
+    this.viewCartBtn = this.cartModal.getByRole("link", {
+      name: "View Cart",
+      exact: true,
+    });
     this.cartTable = page.locator("#cart_info_table");
     this.quantityField = page.locator("#quantity");
     this.addToCartBtn = page.getByRole("button", { name: "Add to cart" });
@@ -52,8 +57,8 @@ class ProductsPage {
       name: "Pay and Confirm Order",
     });
     this.searchedProductsHeading = page.getByRole("heading", {
-    name: "SEARCHED PRODUCTS"
-});
+      name: "SEARCHED PRODUCTS",
+    });
   }
 
   async verifyProducts() {
@@ -108,9 +113,8 @@ class ProductsPage {
     await this.page.waitForLoadState();
     await this.searchField.fill(product);
 
-     await this.searchIcon.click();
+    await this.searchIcon.click();
     await expect(this.searchedProductsHeading).toBeVisible();
-
   }
 
   async verifyProductSearch(product) {
@@ -137,6 +141,8 @@ class ProductsPage {
   }
 
   async clickViewCart() {
+    await expect(this.cartModal).toBeVisible();
+    await expect(this.viewCartBtn).toBeVisible();
     await this.viewCartBtn.click();
   }
 
@@ -183,6 +189,7 @@ class ProductsPage {
   async addProductWithQuantity(productIndex, quantity) {
     await this.selectProduct(productIndex);
     await this.quantityField.fill(String(quantity));
+    await this.page.waitForLoadState();
     await this.addToCartBtn.click();
   }
 
@@ -237,25 +244,15 @@ class ProductsPage {
   }
 
   async verifyRemoveProduct(name) {
+    await this.page.waitForLoadState();
     const row = this.cartTable.getByRole("row").filter({ hasText: name });
     await expect(row).toBeVisible();
     await row.locator(".cart_quantity_delete").click();
     await expect(row).toBeHidden();
+
   }
 
-  // async selectCategory(category, subCategory){
 
-  //   await expect(this.page.getByRole('heading', { name: 'Category' })).toBeVisible();
-  //   const parent=this.page.locator(".panel-default").locator(`#${category}`);
-  //   await parent.click();
-  //   await parent.getByRole("link",{name:subCategory}).click();
-
-  //   await expect(
-  //       this.page.getByRole('heading', {
-  //           name: `${category} - ${subCategory} Products`
-  //       })
-  //   ).toBeVisible();
-  // }
   async selectCategory(category, subCategory) {
     const categoryPanel = this.page.locator(".panel-default").filter({
       has: this.page.locator(`a[href="#${category}"]`),
