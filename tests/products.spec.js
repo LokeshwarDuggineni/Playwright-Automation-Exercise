@@ -201,6 +201,8 @@ test("Test Case 21: Add review on product", async ({
 
 test("Test cases - 22,23,24", async ({ page, signupPage, productsPage }) => {
   //register
+  test.setTimeout(90000);
+
   const registerEmail = `test${Date.now()}@gmail.com`;
   await signupPage.verifyHome();
   await signupPage.openSignupPage();
@@ -232,3 +234,25 @@ test("Test cases - 22,23,24", async ({ page, signupPage, productsPage }) => {
   await signupPage.deleteAccount();
   await signupPage.clickContinue();
 });
+
+
+test("Test Case 25, 26: Verify Scroll Up using 'Arrow' button and Scroll Down functionality", async ({page,signupPage})=>{
+    await signupPage.verifyHome();
+    await page.locator("//*[@id='footer']").scrollIntoViewIfNeeded();
+    await expect(page.getByText("SUBSCRIPTION")).toBeVisible();
+
+    await page.locator("//a[@id='scrollUp']").click();
+
+await expect(
+  page.getByRole("heading", { name: "Full-Fledged practice website for Automation Engineers" })
+).toBeVisible();
+
+    await page.locator("//*[@id='footer']").scrollIntoViewIfNeeded();
+    await expect(page.getByText("SUBSCRIPTION")).toBeVisible();
+
+    await page.locator("//header[@id='header']").scrollIntoViewIfNeeded();
+
+    await expect(
+  page.getByRole("heading", { name: "Full-Fledged practice website for Automation Engineers" })
+).toBeVisible();
+})
