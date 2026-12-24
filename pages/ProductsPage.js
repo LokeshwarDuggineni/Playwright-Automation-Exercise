@@ -1,4 +1,5 @@
 const { expect } = require("@playwright/test");
+const { timeout } = require("../playwright.config");
 
 class ProductsPage {
   constructor(page) {
@@ -63,6 +64,20 @@ class ProductsPage {
     this.reviewEmail=page.locator("//input[@id='email']");
     this.reviewMsg=page.locator("//textarea[@id='review']");
     this.submitReview=page.locator("//button[@id='button-review']");
+
+    //recomended
+    this.recommendedHeader=page.getByRole('heading',{name:'recommended items'});
+    this.recommendedProducts=page.locator("//div[@id='recommended-item-carousel']//div[@class='single-products']");
+
+    //billing
+    this.billingAddress=page.locator('//ul[contains(@class,"alternate_item box")]');
+    this.billingAddressName = this.billingAddress.locator(".address_firstname");
+    this.billingAddressCity = this.billingAddress.locator(".address_city");
+    this.billingAddressCountry = this.billingAddress.locator(".address_country_name");
+    this.billingAddressPhone = this.billingAddress.locator(".address_phone");
+
+    this.invoiceDownload=page.getByRole('link',{name:'Download Invoice'});
+
   }
 
   async verifyProducts() {
@@ -151,6 +166,7 @@ class ProductsPage {
   }
 
   async verifyCart(products) {
+    await this.page.waitForLoadState();
     await expect(this.cartTable).toBeVisible();
 
     for (const p of products) {
@@ -209,7 +225,11 @@ class ProductsPage {
   }
 
   async clickProceedToCheckOut() {
+    await this.page.waitForLoadState();
     await this.proceedToCheckout.click();
+        await expect(this.deliveryAddress).toBeVisible({
+        timeout: 15000
+    });
   }
 
   async clickRegisterLogin() {
@@ -218,11 +238,19 @@ class ProductsPage {
 
   async verifyDeliveryAddress(data) {
     await expect(this.page.getByText("Your delivery address")).toBeVisible();
-    await expect(await this.addressName).toHaveText(
+    await expect(this.addressName).toHaveText(
       `Mr. ${data.firstName} ${data.lastName}`,
     );
-    await expect(await this.addressCity).toContainText(data.city);
-    await expect(await this.addressPhone).toHaveText(data.mobileNumber);
+    await expect(this.addressCity).toContainText(data.city);
+    await expect(this.addressPhone).toHaveText(data.mobileNumber);
+  }
+    async verifyBillingAddress(data) {
+    await expect(this.page.getByText("Your billing address")).toBeVisible();
+    await expect(this.billingAddressName).toHaveText(
+      `Mr. ${data.firstName} ${data.lastName}`,
+    );
+    await expect(this.billingAddressCity).toContainText(data.city);
+    await expect(this.billingAddressPhone).toHaveText(data.mobileNumber);
   }
 
   async fillMessage() {
@@ -296,6 +324,37 @@ class ProductsPage {
     await this.submitReview.click();
     await expect(this.page.getByText("Thank you for your review.")).toBeVisible();
 
+    }
+
+    async addRecommendedProduct(){
+      await this.page.waitForLoadState();
+      await expect(this.recommendedHeader).toBeVisible();
+      let product=this.recommendedProducts.first();
+      await product.hover();
+      const productName = await product.locator(".productinfo p").innerText();
+
+    const addToCart = product.locator(".productinfo a.add-to-cart");
+
+    await expect(addToCart).toBeVisible();
+    await addToCart.click();
+
+    await expect(this.cartModal).toBeVisible();
+
+    return productName.trim();
+  }
+
+  async downloadInvoice(){
+    const downloadpromise=this.page.waitForEvent("download",{timeout:10000});
+
+    await this.invoiceDownload.click();
+
+    const download=await downloadpromise;
+
+    expect(download.suggestedFilename()).toContain("invoice.txt");
+
+    expect(await download.failure()).toBeNull();
+
+    console.log("Invoice downloaded: "+download.suggestedFilename());
   }
 }
 
