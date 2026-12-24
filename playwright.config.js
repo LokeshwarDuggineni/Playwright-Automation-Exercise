@@ -7,7 +7,7 @@ module.exports = defineConfig({
   reporter: "html",
   // retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 2 : 3,
-  timeout:100*1000,
+  // timeout:100*1000,
 
   use: {
     baseURL: "https://www.automationexercise.com/",
